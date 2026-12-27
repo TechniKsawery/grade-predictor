@@ -5,6 +5,10 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+const MAX_GRADES = 1000
+const MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite"
+const text = (value: unknown) => String(value ?? '').slice(0, 300)
+
 serve(async (req) => {
   // Handle CORS preflight request
   if (req.method === 'OPTIONS') {
@@ -12,7 +16,29 @@ serve(async (req) => {
   }
 
   try {
-    const { grades } = await req.json()
+    // Klucz anon jest jawny, więc bez tego sprawdzenia każdy mógłby zużywać limit Gemini
+    const userResponse = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
+      headers: {
+        Authorization: req.headers.get("Authorization") ?? "",
+        apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      },
+    })
+    await userResponse.body?.cancel()
+    if (!userResponse.ok) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      )
+    }
+
+    const { grades } = await req.json().catch(() => ({}))
+    if (!Array.isArray(grades) || grades.length === 0 || grades.length > MAX_GRADES) {
+      return new Response(
+        JSON.stringify({ error: `Expected 1-${MAX_GRADES} grades` }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      )
+    }
+
     const apiKey = Deno.env.get("GEMINI_API_KEY")
 
     if (!apiKey) {
@@ -24,11 +50,11 @@ serve(async (req) => {
 
     // Build compact representation
     const compactGrades = grades.map((g: any) => ({
-      id: g.id || '',
-      subject: g.subject_name || '',
-      category: g.category_name || '',
-      value: g.grade_text || '',
-      comment: g.comment || '',
+      id: text(g?.id),
+      subject: text(g?.subject_name),
+      category: text(g?.category_name),
+      value: text(g?.grade_text),
+      comment: text(g?.comment),
     }))
 
     const prompt = `
@@ -57,10 +83,10 @@ ${JSON.stringify(compactGrades)}
 `
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: "application/json" }

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/exam.dart';
 import '../services/school_integration_service.dart';
 import '../services/auto_sync_service.dart';
-import '../providers/grade_provider.dart';
+import '../services/school_import_service.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/translated_text.dart';
 
@@ -63,8 +62,8 @@ class _SchoolSyncScreenState extends ConsumerState<SchoolSyncScreen> {
       final result = await service.sync();
       if (mounted) setState(() { _result = result; _isLoading = false; });
     } catch (e) {
-      setState(() => _isLoading = false);
       if (mounted) {
+        setState(() => _isLoading = false);
         final errorMsg = e.toString().toLowerCase().contains('vulcan')
             ? l10n.vulcanNotSupportedError
             : l10n.syncError(e.toString());
@@ -75,146 +74,17 @@ class _SchoolSyncScreenState extends ConsumerState<SchoolSyncScreen> {
     }
   }
 
-  bool _isSameDay(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
-  }
-
   Future<void> _importData() async {
     if (_result == null) return;
     final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
 
     try {
-      final addedSubjects = <String>{};
-      for (final rawSubject in _result!.subjects) {
-        final subName = rawSubject['name']?.toString() ?? l10n.syncDefaultSubject;
-        final existing = ref.read(subjectsProvider).where((s) => s.name == subName);
-        if (existing.isEmpty && !addedSubjects.contains(subName)) {
-          addedSubjects.add(subName);
-          await ref.read(subjectsProvider.notifier).addSubjectWithPoints(
-            subName,
-            gradingMode: (rawSubject['grading_mode'] ?? 'mixed').toString(),
-            maxNormalPoints: (rawSubject['max_normal_points'] as num?)?.toDouble(),
-            maxBonusPoints: (rawSubject['max_bonus_points'] as num?)?.toDouble(),
-          );
-        }
-      }
-
-      final subjects = ref.read(subjectsProvider);
-      final subjectsByName = <String, String>{
-        for (final s in subjects) s.name: s.id,
-      };
-
-      // 1. Pre-load all grades and exams to ensure we have local cache for duplicate checking
-      for (final subjectId in subjectsByName.values) {
-        await ref.read(gradesProvider(subjectId).notifier).loadGrades();
-      }
-      await ref.read(examsProvider.notifier).loadExams();
-      final existingExams = ref.read(examsProvider);
-
-      int importedGradesCount = 0;
-      int importedExamsCount = 0;
-
-      // 2. Batch grade imports, skipping duplicates
-      const int batchSize = 10;
-      List<Future> futures = [];
-      for (final rawGrade in _result!.grades) {
-        final subName = rawGrade['subject_name']?.toString() ?? '';
-        final subjectId = subjectsByName[subName];
-        if (subjectId == null) continue;
-
-        final double gradeVal = (rawGrade['grade'] as num?)?.toDouble() ?? 0;
-        final double weightVal = (rawGrade['weight'] as num?)?.toDouble() ?? 1;
-        final String typeVal = rawGrade['type']?.toString() ?? 'test';
-        final double? ptsVal = (rawGrade['points'] as num?)?.toDouble();
-        final double? maxPtsVal = (rawGrade['max_points'] as num?)?.toDouble();
-        final String? dateRaw = rawGrade['date'];
-        final DateTime gradeDate = dateRaw != null ? DateTime.tryParse(dateRaw) ?? DateTime.now() : DateTime.now();
-
-        // Check if grade already exists in memory cache
-        final existingGrades = ref.read(gradesProvider(subjectId));
-        final parts = typeVal.split('|');
-        final actualType = parts[0];
-        final semester = parts.length > 1 ? (int.tryParse(parts[1]) ?? 1) : 1;
-        final rawText = parts.length > 2 ? parts[2] : null;
-
-        final isDuplicate = existingGrades.any((g) =>
-          g.grade == gradeVal &&
-          g.weight == weightVal &&
-          g.type == actualType &&
-          g.semester == semester &&
-          g.points == ptsVal &&
-          g.maxPoints == maxPtsVal &&
-          g.rawText == rawText &&
-          _isSameDay(g.date, gradeDate)
-        );
-
-        if (isDuplicate) continue;
-
-        importedGradesCount++;
-        futures.add(ref.read(gradesProvider(subjectId).notifier).addGrade(
-          gradeVal,
-          weightVal,
-          typeVal,
-          points: ptsVal,
-          maxPoints: maxPtsVal,
-          refreshAverages: false,
-        ));
-
-        if (futures.length >= batchSize) {
-          await Future.wait(futures);
-          futures.clear();
-        }
-      }
-      if (futures.isNotEmpty) await Future.wait(futures);
-
-      // 3. Batch exam imports, skipping duplicates
-      futures = [];
-      for (final rawExam in _result!.exams) {
-        final subName = rawExam['subject_name']?.toString() ?? '';
-        final subjectId = subjectsByName[subName];
-        if (subjectId == null) continue;
-
-        final examDateRaw = rawExam['date'];
-        final examDate = examDateRaw != null
-            ? DateTime.tryParse(examDateRaw.toString()) ?? DateTime.now()
-            : DateTime.now();
-        final String titleVal = rawExam['title']?.toString() ?? l10n.gradeTypeTest;
-        final double weightVal = (rawExam['weight'] as num?)?.toDouble() ?? 1.0;
-        final double? maxPointsVal = rawExam['max_points'] != null
-            ? (rawExam['max_points'] as num).toDouble()
-            : null;
-
-        // Check if exam already exists in memory cache
-        final isDuplicate = existingExams.any((e) =>
-          e.subjectId == subjectId &&
-          e.title.toLowerCase().trim() == titleVal.toLowerCase().trim() &&
-          e.weight == weightVal &&
-          e.maxPoints == maxPointsVal &&
-          _isSameDay(e.date, examDate)
-        );
-
-        if (isDuplicate) continue;
-
-        importedExamsCount++;
-        futures.add(ref.read(examsProvider.notifier).addExam(
-          Exam(
-            id: '',
-            subjectId: subjectId,
-            title: titleVal,
-            date: examDate,
-            weight: weightVal,
-            maxPoints: maxPointsVal,
-          ),
-        ));
-
-        if (futures.length >= batchSize) {
-          await Future.wait(futures);
-          futures.clear();
-        }
-      }
-      if (futures.isNotEmpty) await Future.wait(futures);
-      ref.invalidate(subjectAveragesProvider);
+      final imported = await ref.read(schoolImportProvider).import(
+        _result!,
+        defaultSubject: l10n.syncDefaultSubject,
+        defaultExamTitle: l10n.gradeTypeTest,
+      );
 
       await ref.read(autoSyncProvider.notifier).saveCredentials(
         email: _emailController.text,
@@ -227,15 +97,20 @@ class _SchoolSyncScreenState extends ConsumerState<SchoolSyncScreen> {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.syncImportedCount(
-            importedGradesCount.toString(),
-            importedExamsCount.toString(),
+            imported.grades.toString(),
+            imported.exams.toString(),
           ))),
         );
         Navigator.pop(context);
       }
     } catch (e) {
       debugPrint('[Import] Error: $e');
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.syncError(e.toString()))),
+        );
+      }
     }
   }
 

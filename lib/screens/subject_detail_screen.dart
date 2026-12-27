@@ -51,7 +51,7 @@ class SubjectDetailScreen extends ConsumerWidget {
           IconButton(
             icon: Icon(
               showPointGrades ? Icons.auto_awesome : Icons.auto_awesome_outlined,
-              color: showPointGrades ? const Color(0xFF06B6D4) : Colors.white,
+              color: showPointGrades ? const Color(0xFF06B6D4) : null,
             ),
             tooltip: showPointGrades ? l10n.showRawPoints : l10n.convertPointsToGrades,
             onPressed: () {
@@ -179,7 +179,7 @@ class SubjectDetailScreen extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
       ),
       child: InkWell(
@@ -242,7 +242,7 @@ class SubjectDetailScreen extends ConsumerWidget {
             ],
           ),
           trailing: IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.white24),
+            icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4)),
             onPressed: () => _showDeleteGradeConfirm(context, ref, grade),
           ),
         ),
@@ -355,7 +355,9 @@ class SubjectDetailScreen extends ConsumerWidget {
                   return;
                 }
                 if (g > 0) {
-                  ref.read(gradesProvider(subject.id).notifier).addGrade(g, w, selectedType, points: p, maxPoints: mp);
+                  // A grade added while viewing semester 2 belongs to semester 2
+                  final semester = ref.read(semesterFilterProvider) == 2 ? 2 : 1;
+                  ref.read(gradesProvider(subject.id).notifier).addGrade(g, w, '$selectedType|$semester', points: p, maxPoints: mp);
                   Navigator.pop(context);
                 }
               },
@@ -478,9 +480,11 @@ class SubjectDetailScreen extends ConsumerWidget {
                     grade: g,
                     weight: w,
                     type: selectedType,
+                    semester: grade.semester,
                     date: grade.date,
                     points: p,
                     maxPoints: mp,
+                    rawText: grade.rawText,
                   );
                   ref.read(gradesProvider(subject.id).notifier).updateGrade(updatedGrade);
                   Navigator.pop(context);

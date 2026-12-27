@@ -23,7 +23,7 @@
     - ✅ **Librus** – połączenie przetestowane i **działa poprawnie**.
     - 🔄 **Vulcan** – integracja nie była jeszcze testowana. Będzie zaimplementowana i przetestowana w przyszłości.
 * **Inteligentne parsowanie ocen (Gemini AI):**
-  * Wykorzystanie modelu **Gemini AI** (`gemini-1.5-flash`) do analizy niestandardowych wpisów w dziennikach (np. klasyfikacja ocen punktowych „12/15”, interpretacja komentarzy nauczycieli itp.).
+  * Wykorzystanie modelu **Gemini AI** (domyślnie `gemini-3.5-flash-lite`) do analizy niestandardowych wpisów w dziennikach (np. klasyfikacja ocen punktowych „12/15”, interpretacja komentarzy nauczycieli itp.).
   * Wsparcie dla wywołań bezpośrednich (Client-Side) oraz za pośrednictwem bezpiecznych **Supabase Edge Functions**.
 * **Personalizacja (Settings):**
   * Obsługa motywu jasnego oraz ciemnego (dopasowanego do preferencji systemowych).
@@ -34,10 +34,10 @@
 * **Framework:** [Flutter](https://flutter.dev/) (SDK: `^3.11.4`)
 * **Zarządzanie stanem:** [Flutter Riverpod](https://pub.dev/packages/flutter_riverpod)
 * **Baza danych i autoryzacja:** [Supabase](https://supabase.com/) (`supabase_flutter`)
-* **Sztuczna inteligencja:** [Gemini API](https://ai.google.dev/) (model `gemini-1.5-flash`)
+* **Sztuczna inteligencja:** [Gemini API](https://ai.google.dev/) (model `gemini-3.5-flash-lite`)
 * **Wykresy:** [fl_chart](https://pub.dev/packages/fl_chart)
 * **Lokalizacja:** `flutter_localizations` oraz generator klas tłumaczeń z plików `.arb`
-* **Przechowywanie danych lokalnych:** `shared_preferences`
+* **Przechowywanie danych lokalnych:** `shared_preferences`, a hasła w `flutter_secure_storage`
 
 ### 🧩 Architektura projektu
 
@@ -101,8 +101,14 @@ Aplikacja wymaga poprawnej konfiguracji usług zewnętrznych. Wszystkie klucze A
    ```env
    SUPABASE_URL=https://twoja-instancja.supabase.co
    SUPABASE_ANON_KEY=twoj-publiczny-klucz-anon-supabase
-   GEMINI_API_KEY=twoj-prywatny-klucz-gemini-api
+   GEMINI_API_KEY=
    ```
+3. Analiza ocen przez Gemini jest opcjonalna; bez niej działa parser lokalny. Klucz trzymaj na serwerze, w funkcji Supabase:
+   ```bash
+   supabase secrets set GEMINI_API_KEY=twoj-klucz
+   supabase functions deploy parse-grades
+   ```
+   `GEMINI_API_KEY` w `.env` służy tylko do pracy nad aplikacją, bo ten plik jest do niej pakowany.
 
 #### 3. Konfiguracja bazy danych Supabase
 
@@ -119,8 +125,8 @@ flutter run
 
 ### 🔒 Bezpieczeństwo i dane wrażliwe
 
-* **Przechowywanie danych:** Dane logowania do systemów Librus/Vulcan są przetwarzane lokalnie i używane wyłącznie w celu nawiązania bezpiecznego połączenia SSL z serwerami dziennika.
-* **Klucze API:** Klucze do Supabase i Gemini API są wstrzykiwane w czasie budowania za pomocą `flutter_dotenv` i nie są hardkodowane w kodzie źródłowym.
+* **Przechowywanie danych:** Dane logowania do systemów Librus/Vulcan są przechowywane w magazynie kluczy systemu (np. Android Keystore) i używane wyłącznie w celu nawiązania bezpiecznego połączenia SSL z serwerami dziennika.
+* **Klucze API:** Publiczny klucz Supabase (`anon`) pochodzi z pliku `.env`, a dostęp do danych ogranicza RLS. Klucz Gemini zostaje na serwerze, w funkcji Supabase dostępnej tylko dla zalogowanych.
 * **Bezpieczeństwo w chmurze:** Tabele Supabase są zabezpieczone politykami Row Level Security (RLS), co gwarantuje, że zalogowani użytkownicy mają dostęp wyłącznie do własnych przedmiotów i danych.
 
 ### 📝 Licencja
@@ -158,7 +164,7 @@ Jeśli masz pytania lub uwagi, zapraszam do kontaktu!
     - ✅ **Librus** – Connection tested and **working correctly**.
     - 🔄 **Vulcan** – Integration has not been tested yet. It will be implemented and tested in the future.
 * **Smart Grade Parsing (Gemini AI):**
-  * Uses **Gemini AI** (`gemini-1.5-flash`) to analyze custom journal entries (e.g. point grades like “12/15”, interpreting teacher comments, etc.).
+  * Uses **Gemini AI** (domyślnie `gemini-3.5-flash-lite`) to analyze custom journal entries (e.g. point grades like “12/15”, interpreting teacher comments, etc.).
   * Supports both direct client-side calls and secure **Supabase Edge Functions**.
 * **Customization (Settings):**
   * Light and dark theme support (matching system preferences).
@@ -169,10 +175,10 @@ Jeśli masz pytania lub uwagi, zapraszam do kontaktu!
 * **Framework:** [Flutter](https://flutter.dev/) (SDK: `^3.11.4`)
 * **State Management:** [Flutter Riverpod](https://pub.dev/packages/flutter_riverpod)
 * **Database & Authentication:** [Supabase](https://supabase.com/) (`supabase_flutter`)
-* **Artificial Intelligence:** [Gemini API](https://ai.google.dev/) (model `gemini-1.5-flash`)
+* **Artificial Intelligence:** [Gemini API](https://ai.google.dev/) (model `gemini-3.5-flash-lite`)
 * **Charts:** [fl_chart](https://pub.dev/packages/fl_chart)
 * **Localization:** `flutter_localizations` and translation class generator from `.arb` files
-* **Local Data Storage:** `shared_preferences`
+* **Local Data Storage:** `shared_preferences`, passwords in `flutter_secure_storage`
 
 ### 🧩 Project Architecture
 
@@ -236,8 +242,14 @@ The application requires proper configuration of external services. All API keys
    ```env
    SUPABASE_URL=https://your.supabase.instance.co
    SUPABASE_ANON_KEY=your-public-supabase-anon-key
-   GEMINI_API_KEY=your-private-gemini-api-key
+   GEMINI_API_KEY=
    ```
+3. Gemini analysis is optional; without it the local parser is used. Keep the key on the server, in the Supabase function:
+   ```bash
+   supabase secrets set GEMINI_API_KEY=your-key
+   supabase functions deploy parse-grades
+   ```
+   `GEMINI_API_KEY` in `.env` is only for development, because that file is packed into the app.
 
 #### 3. Configure the Supabase database
 
@@ -254,8 +266,8 @@ flutter run
 
 ### 🔒 Security and Sensitive Data
 
-* **Data storage:** Login data for Librus/Vulcan systems is processed locally and used only to establish a secure SSL connection to journal servers.
-* **API keys:** Supabase and Gemini API keys are injected at build time using `flutter_dotenv` and are not hardcoded in the source code.
+* **Data storage:** Login data for Librus/Vulcan systems is kept in the system keystore (e.g. Android Keystore) and used only to establish a secure SSL connection to journal servers.
+* **API keys:** The public Supabase key (`anon`) comes from the `.env` file and data access is limited by RLS. The Gemini key stays on the server, in a Supabase function available only to signed-in users.
 * **Cloud security:** Supabase tables are protected with Row Level Security (RLS) policies, ensuring that logged-in users only have access to their own subjects and data.
 
 ### 📝 License

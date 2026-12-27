@@ -9,6 +9,20 @@ final subjectsProvider = StateNotifierProvider<SubjectsNotifier, List<Subject>>(
   return SubjectsNotifier(ref.watch(supabaseServiceProvider));
 });
 
+/// Weighted average of the 1-6 grades. Entries without a grade value (points not converted
+/// to a grade, "np", "nb") are stored as 0 and must not lower the average.
+double weightedAverage(Iterable<Grade> grades) {
+  var sum = 0.0;
+  var weights = 0.0;
+  for (final g in grades) {
+    if (g.grade > 0) {
+      sum += g.grade * g.weight;
+      weights += g.weight;
+    }
+  }
+  return weights > 0 ? sum / weights : 0.0;
+}
+
 final subjectAveragesProvider = Provider<Map<String, double>>((ref) {
   final subjects = ref.watch(subjectsProvider);
   final Map<String, double> averages = {};
@@ -19,15 +33,7 @@ final subjectAveragesProvider = Provider<Map<String, double>>((ref) {
     // instead of repeatedly hitting the DB via getSubjectAverages.
     final grades = ref.watch(gradesProvider(subject.id));
     
-    double sum = 0.0;
-    double weights = 0.0;
-    for (final g in grades) {
-      if (g.grade > 0) {
-        sum += g.grade * g.weight;
-        weights += g.weight;
-      }
-    }
-    averages[subject.id] = weights > 0 ? sum / weights : 0.0;
+    averages[subject.id] = weightedAverage(grades);
   }
   return averages;
 });
@@ -38,11 +44,12 @@ class SubjectsNotifier extends StateNotifier<List<Subject>> {
     loadSubjects();
   }
 
-  Future<void> loadSubjects() async {
+  Future<void> loadSubjects({bool rethrowErrors = false}) async {
     try {
-      state = await _service.getSubjects();
+      final subjects = await _service.getSubjects();
+      if (mounted) state = subjects;
     } catch (e) {
-      // Handle error
+      if (rethrowErrors) rethrow;
     }
   }
 
@@ -103,22 +110,22 @@ class SubjectsNotifier extends StateNotifier<List<Subject>> {
 }
 
 final gradesProvider = StateNotifierProvider.family<GradesNotifier, List<Grade>, String>((ref, subjectId) {
-  return GradesNotifier(ref.watch(supabaseServiceProvider), subjectId, ref);
+  return GradesNotifier(ref.watch(supabaseServiceProvider), subjectId);
 });
 
 class GradesNotifier extends StateNotifier<List<Grade>> {
   final SupabaseService _service;
   final String subjectId;
-  final Ref _ref;
-  GradesNotifier(this._service, this.subjectId, this._ref) : super([]) {
+  GradesNotifier(this._service, this.subjectId) : super([]) {
     loadGrades();
   }
 
-  Future<void> loadGrades() async {
+  Future<void> loadGrades({bool rethrowErrors = false}) async {
     try {
-      state = await _service.getGrades(subjectId);
+      final grades = await _service.getGrades(subjectId);
+      if (mounted) state = grades;
     } catch (e) {
-      // Handle error
+      if (rethrowErrors) rethrow;
     }
   }
 
@@ -128,7 +135,7 @@ class GradesNotifier extends StateNotifier<List<Grade>> {
     String type, {
     double? points,
     double? maxPoints,
-    bool refreshAverages = true,
+    DateTime? date,
   }) async {
     final parts = type.split('|');
     final actualType = parts[0];
@@ -142,27 +149,22 @@ class GradesNotifier extends StateNotifier<List<Grade>> {
       weight: weight,
       type: actualType,
       semester: semester,
-      date: DateTime.now(),
+      date: date ?? DateTime.now(),
       points: points,
       maxPoints: maxPoints,
       rawText: rawText,
     ));
     state = [newGrade, ...state];
-    if (refreshAverages) {
-      _ref.invalidate(subjectAveragesProvider);
-    }
   }
 
   Future<void> updateGrade(Grade grade) async {
     await _service.updateGrade(grade);
     state = state.map<Grade>((g) => g.id == grade.id ? grade : g).toList();
-    _ref.invalidate(subjectAveragesProvider);
   }
 
   Future<void> deleteGrade(String id) async {
     await _service.deleteGrade(id);
     state = state.where((g) => g.id != id).toList();
-    _ref.invalidate(subjectAveragesProvider);
   }
 }
 
@@ -176,11 +178,12 @@ class ExamsNotifier extends StateNotifier<List<Exam>> {
     loadExams();
   }
 
-  Future<void> loadExams() async {
+  Future<void> loadExams({bool rethrowErrors = false}) async {
     try {
-      state = await _service.getExams();
+      final exams = await _service.getExams();
+      if (mounted) state = exams;
     } catch (e) {
-      // Handle error
+      if (rethrowErrors) rethrow;
     }
   }
 
@@ -204,17 +207,7 @@ class ExamsNotifier extends StateNotifier<List<Exam>> {
 // Average calculation provider
 final averageProvider = Provider.family<double, String>((ref, subjectId) {
   final grades = ref.watch(gradesProvider(subjectId));
-  if (grades.isEmpty) return 0.0;
-  
-  double totalWeightedSum = 0;
-  double totalWeights = 0;
-  
-  for (var g in grades) {
-    totalWeightedSum += g.grade * g.weight;
-    totalWeights += g.weight;
-  }
-  
-  return totalWeights == 0 ? 0.0 : totalWeightedSum / totalWeights;
+  return weightedAverage(grades);
 });
 
 final semesterFilterProvider = StateProvider<int>((ref) => 0);
@@ -253,17 +246,7 @@ final filteredGradesProvider = Provider.family<List<Grade>, String>((ref, subjec
 
 final filteredAverageProvider = Provider.family<double, String>((ref, subjectId) {
   final grades = ref.watch(filteredGradesProvider(subjectId));
-  if (grades.isEmpty) return 0.0;
-
-  var totalWeightedSum = 0.0;
-  var totalWeights = 0.0;
-
-  for (final grade in grades) {
-    totalWeightedSum += grade.grade * grade.weight;
-    totalWeights += grade.weight;
-  }
-
-  return totalWeights == 0 ? 0.0 : totalWeightedSum / totalWeights;
+  return weightedAverage(grades);
 });
 
 final showPointGradesProvider = StateProvider.family<bool, String>((ref, subjectId) => false);

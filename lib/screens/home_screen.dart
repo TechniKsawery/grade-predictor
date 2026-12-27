@@ -6,6 +6,7 @@ import '../providers/grade_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/locale_provider.dart';
+import '../services/auto_sync_service.dart';
 import '../services/supabase_service.dart';
 import 'subject_detail_screen.dart';
 import 'stats_screen.dart';
@@ -25,6 +26,13 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentIndex = 0;
   final Set<int> _loadedTabs = {0};
+
+  @override
+  void initState() {
+    super.initState();
+    // Creates the notifier, which resumes auto-sync if the user turned it on
+    ref.read(autoSyncProvider);
+  }
 
   @override
   Widget build(BuildContext context) {

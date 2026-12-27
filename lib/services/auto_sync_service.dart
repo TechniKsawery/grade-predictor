@@ -2,7 +2,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'school_import_service.dart';
 import 'school_integration_service.dart';
+import 'secure_store.dart';
 
 class AutoSyncStatus {
   final bool isSyncing;
@@ -26,19 +29,21 @@ class AutoSyncStatus {
     bool? isEnabled,
     DateTime? lastSync,
     String? lastError,
+    bool clearError = false,
     int? newGradesCount,
     int? newExamsCount,
   }) => AutoSyncStatus(
     isSyncing: isSyncing ?? this.isSyncing,
     isEnabled: isEnabled ?? this.isEnabled,
     lastSync: lastSync ?? this.lastSync,
-    lastError: lastError ?? this.lastError,
+    lastError: clearError ? null : lastError ?? this.lastError,
     newGradesCount: newGradesCount ?? this.newGradesCount,
     newExamsCount: newExamsCount ?? this.newExamsCount,
   );
 }
 
 class AutoSyncNotifier extends StateNotifier<AutoSyncStatus> {
+  final Ref _ref;
   Timer? _timer;
   static const Duration _syncInterval = Duration(minutes: 15);
 
@@ -46,15 +51,18 @@ class AutoSyncNotifier extends StateNotifier<AutoSyncStatus> {
   static const String _prefPassword = 'librus_password';
   static const String _prefEnabled = 'librus_auto_sync';
   static const String _prefProvider = 'librus_provider';
+  static const String _prefOwner = 'librus_owner';
 
-  AutoSyncNotifier() : super(const AutoSyncStatus()) {
+  AutoSyncNotifier(this._ref) : super(const AutoSyncStatus()) {
     _init();
   }
+
+  String? get _currentUserId => Supabase.instance.client.auth.currentUser?.id;
 
   Future<void> _init() async {
     final prefs = await SharedPreferences.getInstance();
     final enabled = prefs.getBool(_prefEnabled) ?? false;
-    if (enabled) {
+    if (enabled && mounted) {
       state = state.copyWith(isEnabled: true);
       _startTimer();
     }
@@ -68,13 +76,18 @@ class AutoSyncNotifier extends StateNotifier<AutoSyncStatus> {
   }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefEmail, email);
-    await prefs.setString(_prefPassword, password);
-    await prefs.setBool(_prefEnabled, enableAutoSync);
+    final passwordSaved = await SecureStore.write(_prefPassword, password);
     await prefs.setString(_prefProvider, provider.name);
+    // Grades go only to the app account that connected the journal
+    final userId = _currentUserId;
+    if (userId != null) await prefs.setString(_prefOwner, userId);
 
-    state = state.copyWith(isEnabled: enableAutoSync);
+    // Without a stored password there is nothing to sync with
+    final enabled = enableAutoSync && passwordSaved;
+    await prefs.setBool(_prefEnabled, enabled);
+    state = state.copyWith(isEnabled: enabled);
 
-    if (enableAutoSync) {
+    if (enabled) {
       _startTimer();
     } else {
       _stopTimer();
@@ -84,7 +97,7 @@ class AutoSyncNotifier extends StateNotifier<AutoSyncStatus> {
   Future<(String?, String?, SchoolProvider)> loadCredentials() async {
     final prefs = await SharedPreferences.getInstance();
     final email = prefs.getString(_prefEmail);
-    final password = prefs.getString(_prefPassword);
+    final password = await SecureStore.read(_prefPassword);
     final providerName = prefs.getString(_prefProvider) ?? 'librus';
     final provider = providerName == 'vulcan' ? SchoolProvider.vulcan : SchoolProvider.librus;
     return (email, password, provider);
@@ -100,7 +113,7 @@ class AutoSyncNotifier extends StateNotifier<AutoSyncStatus> {
     _timer = Timer.periodic(_syncInterval, (_) => syncNow());
     // Schedule first sync shortly after start to avoid blocking startup
     Future.delayed(const Duration(seconds: 2), () {
-      if (state.isEnabled) syncNow();
+      if (mounted && state.isEnabled) syncNow();
     });
   }
 
@@ -109,13 +122,19 @@ class AutoSyncNotifier extends StateNotifier<AutoSyncStatus> {
     _timer = null;
   }
 
+  /// Downloads the journal and saves new grades and exams.
   Future<SchoolSyncResult?> syncNow() async {
     if (state.isSyncing) return null;
+
+    final userId = _currentUserId;
+    final prefs = await SharedPreferences.getInstance();
+    final owner = prefs.getString(_prefOwner);
+    if (userId == null || (owner != null && owner != userId)) return null;
 
     final (email, password, provider) = await loadCredentials();
     if (email == null || password == null) return null;
 
-    state = state.copyWith(isSyncing: true, lastError: null);
+    state = state.copyWith(isSyncing: true, clearError: true);
     try {
       final service = SchoolIntegrationService(
         email: email,
@@ -123,15 +142,28 @@ class AutoSyncNotifier extends StateNotifier<AutoSyncStatus> {
         provider: provider,
       );
       final result = await service.sync();
+      // The user may have signed out or switched accounts in the meantime
+      if (!mounted) return null;
+      if (_currentUserId != userId) {
+        state = state.copyWith(isSyncing: false);
+        return null;
+      }
+      // Credentials saved by older versions have no owner: show the result, but let the
+      // user confirm the import on the sync screen
+      final imported = owner == null
+          ? (grades: 0, exams: 0)
+          : await _ref.read(schoolImportProvider).import(result);
+      if (!mounted) return null;
 
       state = state.copyWith(
         isSyncing: false,
         lastSync: DateTime.now(),
-        newGradesCount: result.grades.length,
-        newExamsCount: result.exams.length,
+        newGradesCount: imported.grades,
+        newExamsCount: imported.exams,
       );
       return result;
     } catch (e) {
+      if (!mounted) return null;
       state = state.copyWith(
         isSyncing: false,
         lastError: e.toString(),
@@ -156,5 +188,5 @@ class AutoSyncNotifier extends StateNotifier<AutoSyncStatus> {
 }
 
 final autoSyncProvider = StateNotifierProvider<AutoSyncNotifier, AutoSyncStatus>((ref) {
-  return AutoSyncNotifier();
+  return AutoSyncNotifier(ref);
 });

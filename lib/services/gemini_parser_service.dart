@@ -4,19 +4,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class GeminiParserService {
-  // Mode A: Direct Client-Side Call (Easy testing/dev)
-  // Mode B: Supabase Edge Function (Secure/Production)
-  static const bool useEdgeFunction = false;
+  // Mode A: direct call with GEMINI_API_KEY from .env (development only: the file is
+  // packed into the app, so anyone who has the app can read the key).
+  // Mode B: Supabase Edge Function, which keeps the key on the server.
+  // Leave GEMINI_API_KEY empty to use mode B.
+  static String get _directApiKey => _env('GEMINI_API_KEY');
+  static const String _defaultModel = 'gemini-3.5-flash-lite';
 
-  // The API key provided by the user. In production, Mode B is recommended to hide this key.
-  static String get _directApiKey => dotenv.env['GEMINI_API_KEY'] ?? '';
+  static String _env(String name) => dotenv.isInitialized ? (dotenv.env[name] ?? '').trim() : '';
 
   /// Parses a batch of raw grades using Gemini AI.
   /// Returns a map of grade ID -> parsed data, or null if the request fails.
   Future<Map<String, Map<String, dynamic>>?> parseGradesBatch(List<Map<String, dynamic>> rawGrades) async {
     if (rawGrades.isEmpty) return {};
 
-    if (useEdgeFunction) {
+    if (_directApiKey.isEmpty) {
       return await _parseViaEdgeFunction(rawGrades);
     } else {
       return await _parseViaDirectApi(rawGrades);
@@ -24,13 +26,9 @@ class GeminiParserService {
   }
 
   Future<Map<String, Map<String, dynamic>>?> _parseViaDirectApi(List<Map<String, dynamic>> rawGrades) async {
-    if (_directApiKey.isEmpty) {
-      return null;
-    }
-
-    final url = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=$_directApiKey',
-    );
+    final configuredModel = _env('GEMINI_MODEL');
+    final model = configuredModel.isEmpty ? _defaultModel : configuredModel;
+    final url = Uri.parse('https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent');
 
     // Build a compact representation of grades to minimize token count
     final List<Map<String, dynamic>> compactGrades = rawGrades.map((g) {
@@ -71,7 +69,7 @@ ${jsonEncode(compactGrades)}
     try {
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'x-goog-api-key': _directApiKey},
         body: jsonEncode({
           'contents': [
             {
@@ -91,34 +89,12 @@ ${jsonEncode(compactGrades)}
       }
 
       final jsonDecoded = jsonDecode(response.body);
-      final textContent = jsonDecoded['candidates']?[0]?['content']?[partsField(jsonDecoded)]?[0]?['text']?.toString() ?? '';
+      final textContent = jsonDecoded['candidates']?[0]?['content']?['parts']?[0]?['text']?.toString() ?? '';
       
       final List<dynamic> parsedList = jsonDecode(textContent.trim());
-      final Map<String, Map<String, dynamic>> resultMap = {};
-      
-      for (var item in parsedList) {
-        if (item is Map<String, dynamic> && item.containsKey('id')) {
-          resultMap[item['id'].toString()] = {
-            'is_points': item['is_points'] == true,
-            'points': item['points'] != null ? (item['points'] as num).toDouble() : null,
-            'max_points': item['max_points'] != null ? (item['max_points'] as num).toDouble() : null,
-            'grade': item['grade'] != null ? (item['grade'] as num).toDouble() : 0.0,
-            'reason': item['reason'] ?? '',
-          };
-        }
-      }
-      return resultMap;
+      return _toResultMap(parsedList);
     } catch (_) {
       return null;
-    }
-  }
-
-  // Safe getter for API parts (Gemini schema can slightly vary)
-  dynamic partsField(dynamic jsonDecoded) {
-    try {
-      return 'parts';
-    } catch (_) {
-      return 'parts';
     }
   }
 
@@ -135,22 +111,23 @@ ${jsonEncode(compactGrades)}
       }
 
       final List<dynamic> parsedList = response.data is String ? jsonDecode(response.data) : response.data;
-      final Map<String, Map<String, dynamic>> resultMap = {};
-
-      for (var item in parsedList) {
-        if (item is Map<String, dynamic> && item.containsKey('id')) {
-          resultMap[item['id'].toString()] = {
-            'is_points': item['is_points'] == true,
-            'points': item['points'] != null ? (item['points'] as num).toDouble() : null,
-            'max_points': item['max_points'] != null ? (item['max_points'] as num).toDouble() : null,
-            'grade': item['grade'] != null ? (item['grade'] as num).toDouble() : 0.0,
-            'reason': item['reason'] ?? '',
-          };
-        }
-      }
-      return resultMap;
+      return _toResultMap(parsedList);
     } catch (_) {
       return null;
     }
+  }
+
+  Map<String, Map<String, dynamic>> _toResultMap(List<dynamic> parsedList) {
+    return {
+      for (final item in parsedList)
+        if (item is Map<String, dynamic> && item.containsKey('id'))
+          item['id'].toString(): {
+            'is_points': item['is_points'] == true,
+            'points': (item['points'] as num?)?.toDouble(),
+            'max_points': (item['max_points'] as num?)?.toDouble(),
+            'grade': (item['grade'] as num?)?.toDouble() ?? 0.0,
+            'reason': item['reason'] ?? '',
+          },
+    };
   }
 }

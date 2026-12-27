@@ -11,6 +11,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         print("HTML DUMP RECEIVED AND SAVED!")
 
-with socketserver.TCPServer(("", 8080), Handler) as httpd:
+with socketserver.TCPServer(("127.0.0.1", 8080), Handler) as httpd:
     print("Serving on port 8080. Waiting for dump...")
     httpd.handle_request() # Handles exactly ONE request and stops

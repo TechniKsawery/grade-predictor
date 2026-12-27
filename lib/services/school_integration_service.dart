@@ -5,7 +5,8 @@ import 'gemini_parser_service.dart';
 
 enum SchoolProvider { librus, vulcan }
 
-Map<String, dynamic> _processLibrusDataSync(Map<String, dynamic> input) {
+@visibleForTesting
+Map<String, dynamic> processLibrusData(Map<String, dynamic> input) {
   final rawSubjects = (input['rawSubjects'] as List<dynamic>?) ?? [];
   final rawGrades = (input['rawGrades'] as List<dynamic>?) ?? [];
   final rawCategories = (input['rawCategories'] as List<dynamic>?) ?? [];
@@ -406,7 +407,7 @@ class SchoolIntegrationService {
       try { rawComments = await fetchLibrus('Grades/Comments'); } catch (_) {}
 
       // 3. Process Data (offloaded to background isolate via compute)
-      final processed = await compute(_processLibrusDataSync, {
+      final processed = await compute(processLibrusData, {
         'rawSubjects': rawSubjects,
         'rawGrades': rawGrades,
         'rawCategories': rawCategories,
@@ -446,7 +447,7 @@ class SchoolIntegrationService {
                 g['max_points'] = aiRes['max_points'];
                 g['grade'] = aiRes['grade'];
                 
-                debugPrint('[Gemini AI] Refined grade: ${g['subject_name']} -> ${g['raw_grade_text']} classified as points: ${aiRes['is_points']} (pts: ${aiRes['points']}/${aiRes['max_points']}, grade: ${aiRes['grade']}). Reason: ${aiRes['reason']}');
+                if (kDebugMode) debugPrint('[Gemini AI] Refined grade: ${g['subject_name']} -> ${g['raw_grade_text']} classified as points: ${aiRes['is_points']} (pts: ${aiRes['points']}/${aiRes['max_points']}, grade: ${aiRes['grade']}). Reason: ${aiRes['reason']}');
               }
             }
           }

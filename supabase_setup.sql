@@ -31,7 +31,7 @@ BEGIN
   ON CONFLICT (id) DO NOTHING;
   RETURN new;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 -- Trigger to create profile on signup
 DO $$ BEGIN
@@ -147,3 +147,20 @@ BEGIN
         END;
     END LOOP;
 END $$;
+
+-- Bucket na zdjęcia profilowe: każdy może je wyświetlić, a użytkownik zapisuje tylko własne
+-- (nazwa pliku to jego identyfikator, np. <id>.jpg)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('avatars', 'avatars', true, 5242880, ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic'])
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Users can read their own avatar" ON storage.objects;
+CREATE POLICY "Users can read their own avatar" ON storage.objects FOR SELECT TO authenticated
+  USING (bucket_id = 'avatars' AND split_part(name, '.', 1) = auth.uid()::text);
+DROP POLICY IF EXISTS "Users can upload their own avatar" ON storage.objects;
+CREATE POLICY "Users can upload their own avatar" ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'avatars' AND split_part(name, '.', 1) = auth.uid()::text);
+DROP POLICY IF EXISTS "Users can replace their own avatar" ON storage.objects;
+CREATE POLICY "Users can replace their own avatar" ON storage.objects FOR UPDATE TO authenticated
+  USING (bucket_id = 'avatars' AND split_part(name, '.', 1) = auth.uid()::text)
+  WITH CHECK (bucket_id = 'avatars' AND split_part(name, '.', 1) = auth.uid()::text);

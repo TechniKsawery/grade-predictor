@@ -112,7 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 8),
               Text(
                 _isSignUp ? l10n.welcomeBack : l10n.welcomeBack, // Adjust if needed
-                style: const TextStyle(color: Colors.white70),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 48),
@@ -173,7 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return TextButton(
       onPressed: () => ref.read(localeProvider.notifier).setLocale(locale),
       style: TextButton.styleFrom(
-        foregroundColor: isSelected ? const Color(0xFF6366F1) : Colors.white38,
+        foregroundColor: isSelected ? const Color(0xFF6366F1) : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
       ),
       child: Text(label),
     );

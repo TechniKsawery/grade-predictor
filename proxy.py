@@ -51,6 +51,6 @@ class Proxy(http.server.SimpleHTTPRequestHandler):
         except Exception as e:
             print(f"Error: {e}")
 
-httpd = socketserver.ThreadingTCPServer(('', 8080), Proxy)
+httpd = socketserver.ThreadingTCPServer(('127.0.0.1', 8080), Proxy)
 print("Proxy serving on port 8080")
 httpd.serve_forever()

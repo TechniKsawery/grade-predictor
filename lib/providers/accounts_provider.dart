@@ -1,8 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../services/supabase_service.dart';
+import '../services/secure_store.dart';
 import 'grade_provider.dart';
 
 class Account {
@@ -32,20 +31,24 @@ final accountsProvider = StateNotifierProvider<AccountsNotifier, List<Account>>(
 class AccountsNotifier extends StateNotifier<List<Account>> {
   final SupabaseClient _supabase = Supabase.instance.client;
 
+  static const String _storageKey = 'saved_accounts';
+
+  // Every change waits for this; otherwise signing in before the list is loaded
+  // would overwrite the other saved accounts.
+  late final Future<void> _loaded;
+
   AccountsNotifier() : super([]) {
-    _loadAccounts();
+    _loaded = _loadAccounts();
+    // Sync current user's name from Supabase profile
+    _loaded.then((_) => _syncCurrentUserName());
   }
 
   Future<void> _loadAccounts() async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonStr = prefs.getString('saved_accounts');
+    final jsonStr = await SecureStore.read(_storageKey);
     if (jsonStr != null) {
       final List<dynamic> list = jsonDecode(jsonStr);
       state = list.map((item) => Account.fromJson(item)).toList();
     }
-
-    // Sync current user's name from Supabase profile
-    await _syncCurrentUserName();
   }
 
   /// Fetches the logged-in user's display_name from Supabase and updates
@@ -82,6 +85,7 @@ class AccountsNotifier extends StateNotifier<List<Account>> {
   }
 
   Future<void> addAccount(String email, String password, String? name) async {
+    await _loaded;
     final newAccount = Account(email: email, password: password, displayName: name);
     if (!state.any((a) => a.email == email)) {
       state = [...state, newAccount];
@@ -90,6 +94,7 @@ class AccountsNotifier extends StateNotifier<List<Account>> {
   }
 
   Future<void> addCurrentUser(String email, String password, String? name) async {
+    await _loaded;
     if (!state.any((a) => a.email == email)) {
       state = [...state, Account(email: email, password: password, displayName: name)];
       await _saveAccounts();
@@ -108,16 +113,20 @@ class AccountsNotifier extends StateNotifier<List<Account>> {
     );
     // Invalidate ALL data so fresh data is fetched for the new user
     ref.invalidate(subjectsProvider);
+    ref.invalidate(examsProvider);
+    ref.invalidate(gradesProvider);
     // Sync new user's name from Supabase into local account list
     await _syncCurrentUserName();
   }
 
   Future<void> removeAccount(String email) async {
+    await _loaded;
     state = state.where((a) => a.email != email).toList();
     await _saveAccounts();
   }
 
   Future<void> updateAccountName(String email, String newName) async {
+    await _loaded;
     state = state.map((a) => a.email == email
         ? Account(email: a.email, password: a.password, displayName: newName)
         : a).toList();
@@ -126,6 +135,7 @@ class AccountsNotifier extends StateNotifier<List<Account>> {
 
   /// Updates the stored email for an account (e.g. after Supabase email change).
   Future<void> updateAccountEmail(String oldEmail, String newEmail) async {
+    await _loaded;
     state = state.map((a) => a.email == oldEmail
         ? Account(email: newEmail, password: a.password, displayName: a.displayName)
         : a).toList();
@@ -133,8 +143,6 @@ class AccountsNotifier extends StateNotifier<List<Account>> {
   }
 
   Future<void> _saveAccounts() async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonStr = jsonEncode(state.map((a) => a.toJson()).toList());
-    await prefs.setString('saved_accounts', jsonStr);
+    await SecureStore.write(_storageKey, jsonEncode(state.map((a) => a.toJson()).toList()));
   }
 }
