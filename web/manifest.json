@@ -1,11 +1,11 @@
 {
-    "name": "gradepredictor",
-    "short_name": "gradepredictor",
+    "name": "GradePredictor",
+    "short_name": "GradePredictor",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F172A",
+    "theme_color": "#6366F1",
+    "description": "Oceny, sprawdziany i prognoza średniej dla uczniów",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,6 +1,8 @@
-import 'dart:io';
+import 'dart:convert';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../config.dart';
 import '../models/subject.dart';
 import '../models/grade.dart';
 import '../models/profile.dart';
@@ -67,18 +69,23 @@ class SupabaseService {
         .eq('id', currentUser!.id);
   }
 
-  Future<String> uploadAvatar(File file) async {
-    final fileExt = file.path.split('.').last;
-    final fileName = '${currentUser!.id}.$fileExt';
-    final filePath = fileName;
-    
-    await client.storage.from('avatars').upload(
+  /// Sends bytes instead of a file path, so it works in the browser too.
+  Future<String> uploadAvatar(XFile image) async {
+    final bytes = await image.readAsBytes();
+    final type = image.mimeType ?? 'image/jpeg';
+    if (AppConfig.isDemo) return 'data:$type;base64,${base64Encode(bytes)}';
+
+    final fileExt = image.name.split('.').last;
+    final filePath = '${currentUser!.id}.$fileExt';
+    await client.storage.from('avatars').uploadBinary(
           filePath,
-          file,
-          fileOptions: const FileOptions(upsert: true),
+          bytes,
+          fileOptions: FileOptions(upsert: true, contentType: image.mimeType),
         );
-    
-    return client.storage.from('avatars').getPublicUrl(filePath);
+
+    // The file name never changes; without this the old photo stays in the cache
+    final version = DateTime.now().millisecondsSinceEpoch;
+    return '${client.storage.from('avatars').getPublicUrl(filePath)}?v=$version';
   }
 
   // Subjects

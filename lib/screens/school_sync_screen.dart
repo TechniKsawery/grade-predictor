@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../config.dart';
 import '../services/school_integration_service.dart';
 import '../services/auto_sync_service.dart';
 import '../services/school_import_service.dart';
@@ -243,6 +244,14 @@ class _SchoolSyncScreenState extends ConsumerState<SchoolSyncScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.grey[600], fontSize: 16),
         ),
+        if (AppConfig.isDemo) ...[
+          const SizedBox(height: 16),
+          Text(
+            l10n.demoSyncInfo,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.secondary, fontWeight: FontWeight.w600),
+          ),
+        ],
         const SizedBox(height: 32),
         SegmentedButton<SchoolProvider>(
           segments: [

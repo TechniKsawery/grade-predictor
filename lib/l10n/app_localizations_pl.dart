@@ -581,7 +581,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get syncSecurityNote =>
-      'Twoje dane są bezpieczne i używane wyłącznie do pobrania ocen. Nie przechowujemy Twojego hasła.';
+      'Login i hasło zostają na tym urządzeniu, w systemowym magazynie kluczy. Służą tylko do pobierania ocen z dziennika.';
 
   @override
   String get syncDataFound => 'Znaleziono dane do importu:';
@@ -913,4 +913,27 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get vulcanNotSupportedError =>
       'Integracja z Vulcan wymaga parowania kodem PIN. Funkcja w przygotowaniu.';
+
+  @override
+  String get demoLogin => 'Wejdź na konto demo';
+
+  @override
+  String get demoInfo =>
+      'Wersja demo: dane przykładowe, zapisywane tylko w Twojej przeglądarce.';
+
+  @override
+  String get demoReset => 'Przywróć dane';
+
+  @override
+  String get demoSource => 'Kod na GitHubie';
+
+  @override
+  String get demoHide => 'Ukryj';
+
+  @override
+  String get demoUnavailable => 'Ta funkcja nie działa w wersji demo';
+
+  @override
+  String get demoSyncInfo =>
+      'Demo pobiera przykładowe oceny. Nie wpisuj tu prawdziwego loginu ani hasła, możesz zostawić pola puste.';
 }

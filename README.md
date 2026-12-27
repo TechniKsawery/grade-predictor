@@ -1,5 +1,15 @@
 # GradePredictor ✨
 
+[![CI](https://github.com/TechniKsawery/grade-predictor/actions/workflows/ci.yml/badge.svg)](https://github.com/TechniKsawery/grade-predictor/actions/workflows/ci.yml)
+
+> ▶️ **[Otwórz demo w przeglądarce / Open the live demo](https://techniksawery.github.io/grade-predictor/)**
+>
+> **PL:** Kliknij „Wejdź na konto demo”. To ten sam kod co w aplikacji, tylko z przykładowymi ocenami. Zmiany zostają w Twojej przeglądarce.
+>
+> **EN:** Choose EN, then “Open the demo account”. The same code as the app, with sample grades. Changes stay in your browser.
+
+![Demo](docs/demo.png)
+
 ## 🇵🇱 Wersja polska
 
 > Aplikacja mobilna Flutter stworzona z myślą o uczniach, ułatwiająca zarządzanie ocenami, śledzenie sprawdzianów i prognozowanie średnich ocen przy pomocy zaawansowanej analizy oraz sztucznej inteligencji.
@@ -11,11 +21,12 @@
   * Szybkie dodawanie/edycja przedmiotów, ocen (tradycyjnych oraz punktowych) i zaplanowanych sprawdzianów.
   * Inteligentny system prognozowania średniej na podstawie dodawanych ocen „symulowanych”.
 * **Wizualne statystyki (Stats Screen):**
-  * Wykresy kołowe i liniowe prezentujące rozkład ocen oraz trendy średnich z wykorzystaniem biblioteki `fl_chart`.
-  * Szczegółowe zestawienia średnich ważonych i arytmetycznych.
+  * Wykres słupkowy średnich ważonych ze wszystkich przedmiotów (`fl_chart`).
+  * Najlepszy przedmiot i przedmioty do poprawy.
+  * Eksport zestawienia do PDF.
 * **Terminarz i kalendarz (Calendar Screen):**
-  * Przejrzysty widok miesięczny i tygodniowy z zaplanowanymi sprawdzianami, kartkówkami i zadaniami domowymi.
-  * Dwukierunkowa integracja z **Google Calendar** w celu synchronizacji terminów szkolnych z osobistym kalendarzem.
+  * Lista zaplanowanych sprawdzianów, kartkówek i zadań domowych, ułożona według dat.
+  * Dodawanie terminów do **Google Calendar**.
 * **Synchronizacja z dziennikami szkolnymi (School Sync):**
   * Bezpośrednie pobieranie danych (ocen, tematów lekcji, zadań domowych, sprawdzianów) z systemów **Librus** i **Vulcan**.
   * Możliwość konfiguracji automatycznej synchronizacji w tle.
@@ -50,7 +61,7 @@ Struktura katalogów wewnątrz `lib/`:
   * [`subject.dart`](lib/models/subject.dart) – model przedmiotu i konfiguracji skali oceniania.
   * [`profile.dart`](lib/models/profile.dart) – informacje o koncie użytkownika.
 * [`lib/providers/`](lib/providers/) – zarządzanie stanem Riverpod:
-  * [`accounts_provider.dart`](lib/providers/accounts_provider.dart) – zarządzanie kontami zewnętrznych dzienników.
+  * [`accounts_provider.dart`](lib/providers/accounts_provider.dart) – przełączanie między zapisanymi kontami aplikacji.
   * [`grade_provider.dart`](lib/providers/grade_provider.dart) – stan ocen, sprawdzianów i przedmiotów.
   * [`locale_provider.dart`](lib/providers/locale_provider.dart) – obsługa lokalizacji i języka aplikacji.
   * [`profile_provider.dart`](lib/providers/profile_provider.dart) – informacje o profilu zalogowanego użytkownika.
@@ -62,7 +73,7 @@ Struktura katalogów wewnątrz `lib/`:
   * [`auto_sync_service.dart`](lib/services/auto_sync_service.dart) – automatyczna synchronizacja ocen i sprawdzianów w tle.
   * [`school_extraction_service.dart`](lib/services/school_extraction_service.dart) – lokalna ekstrakcja szczegółów ocen (punktacja, wagi).
   * [`gemini_parser_service.dart`](lib/services/gemini_parser_service.dart) – integracja z Gemini API do inteligentnej analizy ocen.
-  * [`google_calendar_service.dart`](lib/services/google_calendar_service.dart) – dwukierunkowa synchronizacja z Kalendarzem Google.
+  * [`google_calendar_service.dart`](lib/services/google_calendar_service.dart) – dodawanie sprawdzianów do Kalendarza Google.
 * [`lib/screens/`](lib/screens/) – ekrany aplikacji:
   * [`home_screen.dart`](lib/screens/home_screen.dart) – panel główny z ocenami, średnimi i opcją symulacji.
   * [`stats_screen.dart`](lib/screens/stats_screen.dart) – wizualizacja rozkładu ocen i trendów za pomocą wykresów.
@@ -123,6 +134,15 @@ Uruchom aplikację na podłączonym urządzeniu lub emulatorze:
 flutter run
 ```
 
+#### 5. Testy i wersja demo
+
+```bash
+flutter test                                    # testy
+flutter run -d chrome --dart-define=DEMO=true   # demo bez Supabase
+```
+
+Testy sprawdzają liczenie średnich, import z dziennika i logowanie na prawdziwych ekranach. W demo i w testach zapytania do Supabase obsługuje [`demo_backend.dart`](lib/demo/demo_backend.dart). CI buduje też wersję webową i Android.
+
 ### 🔒 Bezpieczeństwo i dane wrażliwe
 
 * **Przechowywanie danych:** Dane logowania do systemów Librus/Vulcan są przechowywane w magazynie kluczy systemu (np. Android Keystore) i używane wyłącznie w celu nawiązania bezpiecznego połączenia SSL z serwerami dziennika.
@@ -152,11 +172,12 @@ Jeśli masz pytania lub uwagi, zapraszam do kontaktu!
   * Quickly add/edit subjects, grades (traditional and point-based), and planned exams.
   * Intelligent average prediction system based on adding “simulated” grades.
 * **Visual Statistics (Stats Screen):**
-  * Pie and line charts showing grade distribution and average trends using the `fl_chart` library.
-  * Detailed weighted and arithmetic average summaries.
+  * Bar chart of weighted averages for all subjects (`fl_chart`).
+  * The best subject and subjects to improve.
+  * PDF export.
 * **Calendar and Schedule (Calendar Screen):**
-  * Clear monthly and weekly views with planned exams, quizzes, and homework tasks.
-  * Two-way integration with **Google Calendar** to sync school deadlines with your personal calendar.
+  * A list of planned exams, quizzes, and homework tasks, ordered by date.
+  * Adding deadlines to **Google Calendar**.
 * **School Journal Synchronization (School Sync):**
   * Direct fetching of data (grades, lesson topics, homework, exams) from **Librus** and **Vulcan** systems.
   * Option to configure automatic background synchronization.
@@ -164,7 +185,7 @@ Jeśli masz pytania lub uwagi, zapraszam do kontaktu!
     - ✅ **Librus** – Connection tested and **working correctly**.
     - 🔄 **Vulcan** – Integration has not been tested yet. It will be implemented and tested in the future.
 * **Smart Grade Parsing (Gemini AI):**
-  * Uses **Gemini AI** (domyślnie `gemini-3.5-flash-lite`) to analyze custom journal entries (e.g. point grades like “12/15”, interpreting teacher comments, etc.).
+  * Uses **Gemini AI** (`gemini-3.5-flash-lite` by default) to analyze custom journal entries (e.g. point grades like “12/15”, interpreting teacher comments, etc.).
   * Supports both direct client-side calls and secure **Supabase Edge Functions**.
 * **Customization (Settings):**
   * Light and dark theme support (matching system preferences).
@@ -191,7 +212,7 @@ Directory structure inside `lib/`:
   * [`subject.dart`](lib/models/subject.dart) – subject model and grading scale configuration.
   * [`profile.dart`](lib/models/profile.dart) – user account information.
 * [`lib/providers/`](lib/providers/) – Riverpod state management:
-  * [`accounts_provider.dart`](lib/providers/accounts_provider.dart) – external school journal account management.
+  * [`accounts_provider.dart`](lib/providers/accounts_provider.dart) – switching between saved app accounts.
   * [`grade_provider.dart`](lib/providers/grade_provider.dart) – state of grades, exams, and subjects.
   * [`locale_provider.dart`](lib/providers/locale_provider.dart) – app localization and language handling.
   * [`profile_provider.dart`](lib/providers/profile_provider.dart) – logged-in user profile information.
@@ -203,7 +224,7 @@ Directory structure inside `lib/`:
   * [`auto_sync_service.dart`](lib/services/auto_sync_service.dart) – automatic background synchronization of grades and exams.
   * [`school_extraction_service.dart`](lib/services/school_extraction_service.dart) – local extraction of grade details (points, weights).
   * [`gemini_parser_service.dart`](lib/services/gemini_parser_service.dart) – Gemini API integration for intelligent grade analysis.
-  * [`google_calendar_service.dart`](lib/services/google_calendar_service.dart) – two-way synchronization with Google Calendar.
+  * [`google_calendar_service.dart`](lib/services/google_calendar_service.dart) – adding exams to Google Calendar.
 * [`lib/screens/`](lib/screens/) – application screens:
   * [`home_screen.dart`](lib/screens/home_screen.dart) – main dashboard with grades, averages, and simulation option.
   * [`stats_screen.dart`](lib/screens/stats_screen.dart) – visualization of grade distribution and trends using charts.
@@ -263,6 +284,15 @@ Run the application on a connected device or emulator:
 ```bash
 flutter run
 ```
+
+#### 5. Tests and the demo
+
+```bash
+flutter test                                    # tests
+flutter run -d chrome --dart-define=DEMO=true   # demo without Supabase
+```
+
+The tests cover averages, the journal import and signing in on the real screens. In the demo and in tests, Supabase requests are answered by [`demo_backend.dart`](lib/demo/demo_backend.dart). CI also builds the web and Android versions.
 
 ### 🔒 Security and Sensitive Data
 

@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import '../models/profile.dart';
 import '../services/supabase_service.dart';
 import '../providers/accounts_provider.dart';
@@ -44,9 +44,9 @@ class ProfileNotifier extends StateNotifier<Profile?> {
     }
   }
 
-  Future<void> updateAvatar(File file) async {
+  Future<void> updateAvatar(XFile image) async {
     if (state == null) return;
-    final url = await _service.uploadAvatar(file);
+    final url = await _service.uploadAvatar(image);
     final updated = Profile(id: state!.id, displayName: state!.displayName, avatarUrl: url);
     await _service.updateProfile(updated);
     state = updated;

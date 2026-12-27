@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../config.dart';
 import '../l10n/app_localizations.dart';
 import '../models/exam.dart';
 import '../models/subject.dart';
@@ -24,7 +25,9 @@ class CalendarScreen extends ConsumerWidget {
 
     messenger.showSnackBar(
       SnackBar(
-        content: Text(success ? l10n.googleCalendarAdded : l10n.googleCalendarFailedToAdd),
+        content: Text(AppConfig.isDemo
+            ? l10n.demoUnavailable
+            : success ? l10n.googleCalendarAdded : l10n.googleCalendarFailedToAdd),
       ),
     );
   }

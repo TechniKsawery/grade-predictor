@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -37,7 +36,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery, imageQuality: 50);
     if (image != null) {
-      await ref.read(profileProvider.notifier).updateAvatar(File(image.path));
+      await ref.read(profileProvider.notifier).updateAvatar(image);
     }
   }
 
