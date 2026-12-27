@@ -28,11 +28,11 @@
   * Lista zaplanowanych sprawdzianów, kartkówek i zadań domowych, ułożona według dat.
   * Dodawanie terminów do **Google Calendar**.
 * **Synchronizacja z dziennikami szkolnymi (School Sync):**
-  * Bezpośrednie pobieranie danych (ocen, tematów lekcji, zadań domowych, sprawdzianów) z systemów **Librus** i **Vulcan**.
-  * Możliwość konfiguracji automatycznej synchronizacji w tle.
+  * Bezpośrednie pobieranie danych (ocen, tematów lekcji, zadań domowych, sprawdzianów) z systemu **Librus**.
+  * Opcjonalna automatyczna synchronizacja, gdy aplikacja jest uruchomiona.
   * **Status integracji:**
     - ✅ **Librus** – połączenie przetestowane i **działa poprawnie**.
-    - 🔄 **Vulcan** – integracja nie była jeszcze testowana. Będzie zaimplementowana i przetestowana w przyszłości.
+    - 🔄 **Vulcan** – jeszcze niezaimplementowany; próba synchronizacji kończy się komunikatem o błędzie.
 * **Inteligentne parsowanie ocen (Gemini AI):**
   * Wykorzystanie modelu **Gemini AI** (domyślnie `gemini-3.5-flash-lite`) do analizy niestandardowych wpisów w dziennikach (np. klasyfikacja ocen punktowych „12/15”, interpretacja komentarzy nauczycieli itp.).
   * Wsparcie dla wywołań bezpośrednich (Client-Side) oraz za pośrednictwem bezpiecznych **Supabase Edge Functions**.
@@ -70,7 +70,7 @@ Struktura katalogów wewnątrz `lib/`:
 * [`lib/services/`](lib/services/) – warstwa integracji i usług:
   * [`supabase_service.dart`](lib/services/supabase_service.dart) – operacje CRUD na bazie Supabase.
   * [`school_integration_service.dart`](lib/services/school_integration_service.dart) – klient integracji z dziennikiem Librus/Vulcan.
-  * [`auto_sync_service.dart`](lib/services/auto_sync_service.dart) – automatyczna synchronizacja ocen i sprawdzianów w tle.
+  * [`auto_sync_service.dart`](lib/services/auto_sync_service.dart) – cykliczna synchronizacja ocen i sprawdzianów przy uruchomionej aplikacji.
   * [`school_extraction_service.dart`](lib/services/school_extraction_service.dart) – lokalna ekstrakcja szczegółów ocen (punktacja, wagi).
   * [`gemini_parser_service.dart`](lib/services/gemini_parser_service.dart) – integracja z Gemini API do inteligentnej analizy ocen.
   * [`google_calendar_service.dart`](lib/services/google_calendar_service.dart) – dodawanie sprawdzianów do Kalendarza Google.
@@ -179,11 +179,11 @@ Jeśli masz pytania lub uwagi, zapraszam do kontaktu!
   * A list of planned exams, quizzes, and homework tasks, ordered by date.
   * Adding deadlines to **Google Calendar**.
 * **School Journal Synchronization (School Sync):**
-  * Direct fetching of data (grades, lesson topics, homework, exams) from **Librus** and **Vulcan** systems.
-  * Option to configure automatic background synchronization.
+  * Direct fetching of data (grades, lesson topics, homework, exams) from **Librus**.
+  * Optional automatic synchronization while the app is running.
   * **Integration status:**
     - ✅ **Librus** – Connection tested and **working correctly**.
-    - 🔄 **Vulcan** – Integration has not been tested yet. It will be implemented and tested in the future.
+    - 🔄 **Vulcan** – Not implemented yet; trying to sync ends with an error message.
 * **Smart Grade Parsing (Gemini AI):**
   * Uses **Gemini AI** (`gemini-3.5-flash-lite` by default) to analyze custom journal entries (e.g. point grades like “12/15”, interpreting teacher comments, etc.).
   * Supports both direct client-side calls and secure **Supabase Edge Functions**.
@@ -221,7 +221,7 @@ Directory structure inside `lib/`:
 * [`lib/services/`](lib/services/) – integration and service layer:
   * [`supabase_service.dart`](lib/services/supabase_service.dart) – CRUD operations on the Supabase database.
   * [`school_integration_service.dart`](lib/services/school_integration_service.dart) – Librus/Vulcan journal integration client.
-  * [`auto_sync_service.dart`](lib/services/auto_sync_service.dart) – automatic background synchronization of grades and exams.
+  * [`auto_sync_service.dart`](lib/services/auto_sync_service.dart) – periodic synchronization of grades and exams while the app is running.
   * [`school_extraction_service.dart`](lib/services/school_extraction_service.dart) – local extraction of grade details (points, weights).
   * [`gemini_parser_service.dart`](lib/services/gemini_parser_service.dart) – Gemini API integration for intelligent grade analysis.
   * [`google_calendar_service.dart`](lib/services/google_calendar_service.dart) – adding exams to Google Calendar.
