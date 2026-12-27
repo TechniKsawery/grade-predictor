@@ -170,7 +170,7 @@
   "syncLoginLibrus": "Login (Librus)",
   "syncPassword": "Password",
   "syncStart": "Start synchronization",
-  "syncSecurityNote": "Your data is secure and used only for downloading grades. We do not store your password.",
+  "syncSecurityNote": "Your login and password stay on this device, in the system keystore. They are used only to download grades from the journal.",
   "syncDataFound": "Data found for import:",
   "syncGradesDetail": "Grade details (automatically detected):",
   "syncConfirmImport": "Confirm and import",
@@ -306,6 +306,12 @@
       "max": { "type": "String" }
     }
   },
-  "vulcanNotSupportedError": "Vulcan integration requires PIN pairing. Under development."
+  "vulcanNotSupportedError": "Vulcan integration requires PIN pairing. Under development.",
+  "demoLogin": "Open the demo account",
+  "demoInfo": "Demo version: sample data, stored only in your browser.",
+  "demoReset": "Reset data",
+  "demoSource": "Code on GitHub",
+  "demoHide": "Hide",
+  "demoUnavailable": "This feature is not available in the demo",
+  "demoSyncInfo": "The demo downloads sample grades. Do not enter a real login or password, you can leave the fields empty."
 }
-

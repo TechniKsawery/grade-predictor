@@ -170,7 +170,7 @@
   "syncLoginLibrus": "Login (Librus)",
   "syncPassword": "Hasło",
   "syncStart": "Rozpocznij synchronizację",
-  "syncSecurityNote": "Twoje dane są bezpieczne i używane wyłącznie do pobrania ocen. Nie przechowujemy Twojego hasła.",
+  "syncSecurityNote": "Login i hasło zostają na tym urządzeniu, w systemowym magazynie kluczy. Służą tylko do pobierania ocen z dziennika.",
   "syncDataFound": "Znaleziono dane do importu:",
   "syncGradesDetail": "Szczegóły ocen (automatycznie wykryte):",
   "syncConfirmImport": "Zatwierdź i importuj",
@@ -306,6 +306,12 @@
       "max": { "type": "String" }
     }
   },
-  "vulcanNotSupportedError": "Integracja z Vulcan wymaga parowania kodem PIN. Funkcja w przygotowaniu."
+  "vulcanNotSupportedError": "Integracja z Vulcan wymaga parowania kodem PIN. Funkcja w przygotowaniu.",
+  "demoLogin": "Wejdź na konto demo",
+  "demoInfo": "Wersja demo: dane przykładowe, zapisywane tylko w Twojej przeglądarce.",
+  "demoReset": "Przywróć dane",
+  "demoSource": "Kod na GitHubie",
+  "demoHide": "Ukryj",
+  "demoUnavailable": "Ta funkcja nie działa w wersji demo",
+  "demoSyncInfo": "Demo pobiera przykładowe oceny. Nie wpisuj tu prawdziwego loginu ani hasła, możesz zostawić pola puste."
 }
-

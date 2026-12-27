@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import '../config.dart';
+import '../demo/demo_data.dart';
 import 'gemini_parser_service.dart';
 
 enum SchoolProvider { librus, vulcan }
@@ -277,6 +279,7 @@ class SchoolIntegrationService {
 
   Future<SchoolSyncResult> sync() async {
     if (provider == SchoolProvider.librus) {
+      if (AppConfig.isDemo) return _syncDemo();
       return await _syncLibrusMobileApi();
     } else {
       return await _syncVulcan();
@@ -466,6 +469,15 @@ class SchoolIntegrationService {
     } finally {
       client.close();
     }
+  }
+
+  SchoolSyncResult _syncDemo() {
+    final processed = processLibrusData(demoLibrusData(DateTime.now()));
+    return SchoolSyncResult(
+      subjects: (processed['subjects'] as List).cast<Map<String, dynamic>>(),
+      grades: (processed['grades'] as List).cast<Map<String, dynamic>>(),
+      exams: (processed['exams'] as List).cast<Map<String, dynamic>>(),
+    );
   }
 
   Future<SchoolSyncResult> _syncVulcan() async {

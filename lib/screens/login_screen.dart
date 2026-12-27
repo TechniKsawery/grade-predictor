@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../config.dart';
+import '../demo/demo_backend.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/grade_provider.dart';
 import '../providers/locale_provider.dart';
@@ -20,6 +22,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isSignUp = false;
   bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   Future<void> _handleAuth() async {
     setState(() => _isLoading = true);
@@ -142,6 +151,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   : Text(_isSignUp ? l10n.signUp : l10n.login),
               ),
               const SizedBox(height: 16),
+              if (AppConfig.isDemo)
+                OutlinedButton.icon(
+                  onPressed: _isLoading
+                      ? null
+                      : () {
+                          _isSignUp = false;
+                          _emailController.text = DemoBackend.email;
+                          _passwordController.text = DemoBackend.password;
+                          _handleAuth();
+                        },
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text(l10n.demoLogin),
+                ),
               TextButton(
                 onPressed: () => setState(() => _isSignUp = !_isSignUp),
                 child: Text(

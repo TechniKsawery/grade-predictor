@@ -583,7 +583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncSecurityNote =>
-      'Your data is secure and used only for downloading grades. We do not store your password.';
+      'Your login and password stay on this device, in the system keystore. They are used only to download grades from the journal.';
 
   @override
   String get syncDataFound => 'Data found for import:';
@@ -914,4 +914,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vulcanNotSupportedError =>
       'Vulcan integration requires PIN pairing. Under development.';
+
+  @override
+  String get demoLogin => 'Open the demo account';
+
+  @override
+  String get demoInfo =>
+      'Demo version: sample data, stored only in your browser.';
+
+  @override
+  String get demoReset => 'Reset data';
+
+  @override
+  String get demoSource => 'Code on GitHub';
+
+  @override
+  String get demoHide => 'Hide';
+
+  @override
+  String get demoUnavailable => 'This feature is not available in the demo';
+
+  @override
+  String get demoSyncInfo =>
+      'The demo downloads sample grades. Do not enter a real login or password, you can leave the fields empty.';
 }

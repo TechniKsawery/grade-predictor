@@ -170,7 +170,7 @@
   "syncLoginLibrus": "Benutzername (Librus)",
   "syncPassword": "Passwort",
   "syncStart": "Synchronisation starten",
-  "syncSecurityNote": "Ihre Daten sind sicher und werden nur zum Herunterladen von Noten verwendet. Wir speichern Ihr Passwort nicht.",
+  "syncSecurityNote": "Login und Passwort bleiben auf diesem Gerät, im Schlüsselspeicher des Systems. Sie dienen nur zum Abrufen der Noten.",
   "syncDataFound": "Daten zum Import gefunden:",
   "syncGradesDetail": "Notendetails (automatisch erkannt):",
   "syncConfirmImport": "Bestätigen und importieren",
@@ -306,6 +306,12 @@
       "max": { "type": "String" }
     }
   },
-  "vulcanNotSupportedError": "Die Vulcan-Integration erfordert eine PIN-Kopplung. In Entwicklung."
+  "vulcanNotSupportedError": "Die Vulcan-Integration erfordert eine PIN-Kopplung. In Entwicklung.",
+  "demoLogin": "Demo-Konto öffnen",
+  "demoInfo": "Demoversion: Beispieldaten, nur in deinem Browser gespeichert.",
+  "demoReset": "Daten zurücksetzen",
+  "demoSource": "Code auf GitHub",
+  "demoHide": "Ausblenden",
+  "demoUnavailable": "Diese Funktion ist in der Demo nicht verfügbar",
+  "demoSyncInfo": "Die Demo lädt Beispielnoten. Gib keine echten Zugangsdaten ein, die Felder können leer bleiben."
 }
-

@@ -2,6 +2,7 @@ import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sig
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/calendar/v3.dart' as calendar;
 
+import '../config.dart';
 import '../models/exam.dart';
 
 class GoogleCalendarService {
@@ -10,6 +11,7 @@ class GoogleCalendarService {
   );
 
   Future<bool> addExamToCalendar(Exam exam, String summary) async {
+    if (AppConfig.isDemo) return false;
     try {
       final account = await _googleSignIn.signIn();
       if (account == null) {
@@ -43,6 +45,7 @@ class GoogleCalendarService {
   }
 
   Future<void> signOut() async {
+    if (AppConfig.isDemo) return;
     await _googleSignIn.signOut();
   }
 }

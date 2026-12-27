@@ -581,7 +581,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncSecurityNote =>
-      'Ihre Daten sind sicher und werden nur zum Herunterladen von Noten verwendet. Wir speichern Ihr Passwort nicht.';
+      'Login und Passwort bleiben auf diesem Gerät, im Schlüsselspeicher des Systems. Sie dienen nur zum Abrufen der Noten.';
 
   @override
   String get syncDataFound => 'Daten zum Import gefunden:';
@@ -914,4 +914,28 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get vulcanNotSupportedError =>
       'Die Vulcan-Integration erfordert eine PIN-Kopplung. In Entwicklung.';
+
+  @override
+  String get demoLogin => 'Demo-Konto öffnen';
+
+  @override
+  String get demoInfo =>
+      'Demoversion: Beispieldaten, nur in deinem Browser gespeichert.';
+
+  @override
+  String get demoReset => 'Daten zurücksetzen';
+
+  @override
+  String get demoSource => 'Code auf GitHub';
+
+  @override
+  String get demoHide => 'Ausblenden';
+
+  @override
+  String get demoUnavailable =>
+      'Diese Funktion ist in der Demo nicht verfügbar';
+
+  @override
+  String get demoSyncInfo =>
+      'Die Demo lädt Beispielnoten. Gib keine echten Zugangsdaten ein, die Felder können leer bleiben.';
 }

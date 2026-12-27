@@ -5,6 +5,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'config.dart';
+import 'demo/demo_backend.dart';
+import 'demo/demo_frame.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
@@ -14,16 +18,41 @@ import 'screens/home_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  await dotenv.load(fileName: ".env");
+  if (AppConfig.isDemo) {
+    await initDemo();
+  } else {
+    await dotenv.load(fileName: ".env");
 
-  // Replace with your Supabase credentials
-  await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL'] ?? '',
-    anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
-  );
+    // Replace with your Supabase credentials
+    await Supabase.initialize(
+      url: dotenv.env['SUPABASE_URL'] ?? '',
+      anonKey: dotenv.env['SUPABASE_ANON_KEY'] ?? '',
+    );
+  }
 
   runApp(const ProviderScope(child: GradePredictorApp()));
 }
+
+/// Set only in the demo build.
+DemoBackend? demoBackend;
+
+Future<void> initDemo() async {
+  final backend = demoBackend = DemoBackend(await SharedPreferences.getInstance());
+  await Supabase.initialize(url: DemoBackend.url, anonKey: 'demo', httpClient: backend.client);
+}
+
+final _navigatorKey = GlobalKey<NavigatorState>();
+
+Widget _buildDemoFrame(BuildContext context, Widget? child) => DemoFrame(
+  onReset: () async {
+    await Supabase.instance.client.auth.signOut();
+    _navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  },
+  child: child!,
+);
 
 class GradePredictorApp extends ConsumerWidget {
   const GradePredictorApp({super.key});
@@ -38,6 +67,8 @@ class GradePredictorApp extends ConsumerWidget {
     return MaterialApp(
       title: 'GradePredictor',
       debugShowCheckedModeBanner: false,
+      navigatorKey: _navigatorKey,
+      builder: AppConfig.isDemo ? _buildDemoFrame : null,
       locale: locale,
       localizationsDelegates: const [
         AppLocalizations.delegate,

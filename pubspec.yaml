@@ -1,5 +1,5 @@
 name: gradepredictor
-description: "A new Flutter project."
+description: "GradePredictor: oceny, sprawdziany i prognoza średniej dla uczniów"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -50,6 +50,7 @@ dependencies:
   html: ^0.15.4
   flutter_dotenv: ^5.1.0
   flutter_secure_storage: ^9.2.4
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:

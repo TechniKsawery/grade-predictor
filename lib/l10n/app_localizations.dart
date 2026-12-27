@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1129,7 +1126,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncSecurityNote.
   ///
   /// In en, this message translates to:
-  /// **'Your data is secure and used only for downloading grades. We do not store your password.'**
+  /// **'Your login and password stay on this device, in the system keystore. They are used only to download grades from the journal.'**
   String get syncSecurityNote;
 
   /// No description provided for @syncDataFound.
@@ -1743,6 +1740,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vulcan integration requires PIN pairing. Under development.'**
   String get vulcanNotSupportedError;
+
+  /// No description provided for @demoLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the demo account'**
+  String get demoLogin;
+
+  /// No description provided for @demoInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo version: sample data, stored only in your browser.'**
+  String get demoInfo;
+
+  /// No description provided for @demoReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset data'**
+  String get demoReset;
+
+  /// No description provided for @demoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Code on GitHub'**
+  String get demoSource;
+
+  /// No description provided for @demoHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get demoHide;
+
+  /// No description provided for @demoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is not available in the demo'**
+  String get demoUnavailable;
+
+  /// No description provided for @demoSyncInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo downloads sample grades. Do not enter a real login or password, you can leave the fields empty.'**
+  String get demoSyncInfo;
 }
 
 class _AppLocalizationsDelegate
