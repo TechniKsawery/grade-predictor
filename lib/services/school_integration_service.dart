@@ -56,7 +56,7 @@ Map<String, dynamic> processLibrusData(Map<String, dynamic> input) {
     for (var c in gradeComments) {
       final cid = int.tryParse(c['Id']?.toString() ?? '');
       if (cid != null && commentMap.containsKey(cid)) {
-        combinedComment += ' ' + commentMap[cid]!;
+        combinedComment += ' ${commentMap[cid]!}';
       }
     }
     
@@ -118,7 +118,7 @@ Map<String, dynamic> processLibrusData(Map<String, dynamic> input) {
     for (var c in gradeComments) {
       final cid = int.tryParse(c['Id']?.toString() ?? '');
       if (cid != null && commentMap.containsKey(cid)) {
-        combinedComment += ' ' + commentMap[cid]!;
+        combinedComment += ' ${commentMap[cid]!}';
       }
     }
 

@@ -21,7 +21,7 @@ class PredictionDialog extends ConsumerStatefulWidget {
 class _PredictionDialogState extends ConsumerState<PredictionDialog> {
   final _targetController = TextEditingController();
   String? _result;
-  List<Map<String, dynamic>> _predictions = [];
+  final List<Map<String, dynamic>> _predictions = [];
 
   @override
   void dispose() {
@@ -52,11 +52,17 @@ class _PredictionDialogState extends ConsumerState<PredictionDialog> {
     double targetPercent = rawTarget;
     if (rawTarget <= 6) {
       final custom = subject.customGradingScale;
-      if (rawTarget <= 2) targetPercent = custom?['grade2'] ?? scale.grade2;
-      else if (rawTarget <= 3) targetPercent = custom?['grade3'] ?? scale.grade3;
-      else if (rawTarget <= 4) targetPercent = custom?['grade4'] ?? scale.grade4;
-      else if (rawTarget <= 5) targetPercent = custom?['grade5'] ?? scale.grade5;
-      else targetPercent = custom?['grade6'] ?? scale.grade6;
+      if (rawTarget <= 2) {
+        targetPercent = custom?['grade2'] ?? scale.grade2;
+      } else if (rawTarget <= 3) {
+        targetPercent = custom?['grade3'] ?? scale.grade3;
+      } else if (rawTarget <= 4) {
+        targetPercent = custom?['grade4'] ?? scale.grade4;
+      } else if (rawTarget <= 5) {
+        targetPercent = custom?['grade5'] ?? scale.grade5;
+      } else {
+        targetPercent = custom?['grade6'] ?? scale.grade6;
+      }
     }
 
     if (subject.gradingMode == Subject.gradingModePoints && !showPointGrades) {
@@ -311,23 +317,6 @@ class _PredictionDialogState extends ConsumerState<PredictionDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
       ],
-    );
-  }
-
-  Widget _buildResultCard(String text, ColorScheme colorScheme) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.primaryContainer.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.primary.withValues(alpha: 0.5)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontSize: 16),
-        textAlign: TextAlign.center,
-      ),
     );
   }
 

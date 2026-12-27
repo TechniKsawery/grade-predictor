@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/profile.dart';
 import '../services/supabase_service.dart';
 import '../providers/accounts_provider.dart';
-import '../providers/grade_provider.dart';
 
 final profileProvider = StateNotifierProvider<ProfileNotifier, Profile?>((ref) {
   return ProfileNotifier(ref.watch(supabaseServiceProvider), ref);

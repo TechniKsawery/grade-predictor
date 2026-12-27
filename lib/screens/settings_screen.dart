@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../l10n/app_localizations.dart';
+import '../models/profile.dart';
 import '../providers/locale_provider.dart';
 import '../providers/profile_provider.dart';
 import '../providers/accounts_provider.dart';
@@ -10,7 +11,6 @@ import '../providers/settings_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/supabase_service.dart';
 import '../services/google_calendar_service.dart';
-import 'login_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -428,7 +428,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildAvatarSection(profile) {
+  Widget _buildAvatarSection(Profile? profile) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
@@ -562,7 +562,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: Text(l10n.newRegistration, style: const TextStyle(fontSize: 14)),
                   value: isRegister,
                   onChanged: (v) => setState(() => isRegister = v),
-                  activeColor: const Color(0xFF6366F1),
+                  activeThumbColor: const Color(0xFF6366F1),
                 ),
                 const SizedBox(height: 12),
                 TextField(controller: nameController, decoration: InputDecoration(labelText: l10n.childUserName, hintText: l10n.nameHint)),
@@ -596,7 +596,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 } catch (e) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${l10n.error(e.toString())}'), backgroundColor: Colors.red),
+                      SnackBar(content: Text(l10n.error(e.toString())), backgroundColor: Colors.red),
                     );
                   }
                 }
