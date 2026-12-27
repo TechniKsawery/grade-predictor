@@ -491,7 +491,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: gradingMode,
+                  initialValue: gradingMode,
                   items: [
                     DropdownMenuItem(value: Subject.gradingModeGrades, child: Text(l10n.gradingModeGrades)),
                     DropdownMenuItem(value: Subject.gradingModePoints, child: Text(l10n.gradingModePoints)),
@@ -580,7 +580,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: gradingMode,
+                  initialValue: gradingMode,
                   items: [
                     DropdownMenuItem(value: Subject.gradingModeGrades, child: Text(l10n.gradingModeGrades)),
                     DropdownMenuItem(value: Subject.gradingModePoints, child: Text(l10n.gradingModePoints)),

@@ -1,5 +1,3 @@
-import '../models/grade.dart';
-import '../models/subject.dart';
 
 class ExtractedData {
   final double? points;
@@ -18,7 +16,7 @@ class ExtractedData {
 class SchoolExtractionService {
   /// Parses description and category to extract structured grade data.
   static ExtractedData extract(String description, String category) {
-    final text = (description + " " + category).toLowerCase();
+    final text = ("$description $category").toLowerCase();
     
     double? points;
     double? maxPoints;

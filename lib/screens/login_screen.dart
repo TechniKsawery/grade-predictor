@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/grade_provider.dart';
 import '../providers/locale_provider.dart';
@@ -38,6 +37,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               _passwordController.text, 
               l10n.myAccount
             );
+            if (!mounted) return;
             // Invalidate providers to ensure fresh data for the new user
             ref.invalidate(subjectsProvider);
             ref.invalidate(examsProvider);
@@ -63,6 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             _passwordController.text, 
             l10n.myAccount
           );
+          if (!mounted) return;
           // Invalidate providers to ensure fresh data for the new user
           ref.invalidate(subjectsProvider);
           ref.invalidate(examsProvider);

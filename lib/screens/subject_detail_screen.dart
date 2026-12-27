@@ -274,7 +274,7 @@ class SubjectDetailScreen extends ConsumerWidget {
                     title: Text(l10n.pointsMode, style: const TextStyle(fontSize: 14)),
                     value: isPoints,
                     onChanged: (v) => setState(() => isPoints = v),
-                    activeColor: const Color(0xFF6366F1),
+                    activeThumbColor: const Color(0xFF6366F1),
                   ),
                 if (!isPoints)
                   TextField(
@@ -308,7 +308,7 @@ class SubjectDetailScreen extends ConsumerWidget {
                 ],
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: selectedType,
+                  initialValue: selectedType,
                   items: [
                     DropdownMenuItem(value: 'test', child: Text(l10n.gradeTypeTest.toUpperCase())),
                     DropdownMenuItem(value: 'quiz', child: Text(l10n.gradeTypeQuiz.toUpperCase())),
@@ -393,7 +393,7 @@ class SubjectDetailScreen extends ConsumerWidget {
                     title: Text(l10n.pointsMode, style: const TextStyle(fontSize: 14)),
                     value: isPoints,
                     onChanged: (v) => setState(() => isPoints = v),
-                    activeColor: const Color(0xFF6366F1),
+                    activeThumbColor: const Color(0xFF6366F1),
                   ),
                 if (!isPoints)
                   TextField(
@@ -427,7 +427,7 @@ class SubjectDetailScreen extends ConsumerWidget {
                 ],
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: selectedType,
+                  initialValue: selectedType,
                   items: [
                     DropdownMenuItem(value: 'test', child: Text(l10n.gradeTypeTest.toUpperCase())),
                     DropdownMenuItem(value: 'quiz', child: Text(l10n.gradeTypeQuiz.toUpperCase())),

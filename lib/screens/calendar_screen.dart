@@ -306,7 +306,7 @@ class CalendarScreen extends ConsumerWidget {
               children: [
                 DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: selectedSubjectId,
+                  initialValue: selectedSubjectId,
                   items: subjects
                       .map(
                         (s) =>
@@ -343,7 +343,7 @@ class CalendarScreen extends ConsumerWidget {
                     ),
                     value: usePoints,
                     onChanged: (v) => setState(() => usePoints = v),
-                    activeColor: const Color(0xFF6366F1),
+                    activeThumbColor: const Color(0xFF6366F1),
                   ),
                 if (!usePoints) ...[
                   TextField(
@@ -375,8 +375,9 @@ class CalendarScreen extends ConsumerWidget {
                           firstDate: DateTime(DateTime.now().year - 1),
                           lastDate: DateTime(DateTime.now().year + 2),
                         );
-                        if (picked != null)
+                        if (picked != null) {
                           setState(() => selectedDate = picked);
+                        }
                       },
                       child: Text(l10n.chooseDate),
                     ),

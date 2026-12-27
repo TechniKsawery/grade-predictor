@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import '../l10n/app_localizations.dart';
 
 class LocalizedDateFormatter {
