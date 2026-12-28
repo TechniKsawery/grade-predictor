@@ -10,6 +10,7 @@ import '../providers/settings_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/supabase_service.dart';
 import '../services/google_calendar_service.dart';
+import '../utils/number_parser.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -533,7 +534,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               keyboardType: TextInputType.number,
               controller: TextEditingController(text: value.toStringAsFixed(0)),
-              onSubmitted: (v) => onChanged(double.tryParse(v) ?? value),
+              onSubmitted: (v) => onChanged(parseDecimal(v) ?? value),
             ),
           ),
         ],

@@ -8,6 +8,7 @@ import '../providers/grade_provider.dart';
 import '../services/google_calendar_service.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/translated_text.dart';
+import '../utils/number_parser.dart';
 
 class CalendarScreen extends ConsumerWidget {
   const CalendarScreen({super.key});
@@ -400,13 +401,13 @@ class CalendarScreen extends ConsumerWidget {
                   _showSnack(context, l10n.validationExamTitle);
                   return;
                 }
-                final weight = double.tryParse(weightController.text) ?? 1.0;
+                final weight = parseDecimal(weightController.text) ?? 1.0;
                 if (weight <= 0) {
                   _showSnack(context, l10n.validationWeight);
                   return;
                 }
                 final maxPoints = usePoints
-                    ? double.tryParse(maxPointsController.text)
+                    ? parseDecimal(maxPointsController.text)
                     : null;
                 if (usePoints && (maxPoints == null || maxPoints <= 0)) {
                   _showSnack(context, l10n.validationMaxPoints);

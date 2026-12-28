@@ -8,6 +8,7 @@ import '../providers/grade_provider.dart';
 import '../providers/settings_provider.dart';
 import '../widgets/prediction_dialog.dart';
 import '../utils/grade_converter.dart';
+import '../utils/number_parser.dart';
 
 class SubjectDetailScreen extends ConsumerWidget {
   final Subject subject;
@@ -331,17 +332,17 @@ class SubjectDetailScreen extends ConsumerWidget {
                 double? mp;
                 
                 if (isPoints) {
-                  p = double.tryParse(pointsController.text);
-                  mp = double.tryParse(maxPointsController.text);
+                  p = parseDecimal(pointsController.text);
+                  mp = parseDecimal(maxPointsController.text);
                   if (p != null && mp != null && mp > 0) {
                     final scale = ref.read(settingsProvider);
                     g = GradeConverter.pointsToGrade(p, mp, subject, scale);
                   }
                 } else {
-                  g = double.tryParse(gradeController.text) ?? 0;
+                  g = parseDecimal(gradeController.text) ?? 0;
                 }
 
-                final w = double.tryParse(weightController.text) ?? 1.0;
+                final w = parseDecimal(weightController.text) ?? 1.0;
                 if (!isPoints && g <= 0) {
                   _showSnack(context, l10n.validationGrade);
                   return;
@@ -450,17 +451,17 @@ class SubjectDetailScreen extends ConsumerWidget {
                 double? mp;
                 
                 if (isPoints) {
-                  p = double.tryParse(pointsController.text);
-                  mp = double.tryParse(maxPointsController.text);
+                  p = parseDecimal(pointsController.text);
+                  mp = parseDecimal(maxPointsController.text);
                   if (p != null && mp != null && mp > 0) {
                     final scale = ref.read(settingsProvider);
                     g = GradeConverter.pointsToGrade(p, mp, subject, scale);
                   }
                 } else {
-                  g = double.tryParse(gradeController.text) ?? 0;
+                  g = parseDecimal(gradeController.text) ?? 0;
                 }
 
-                final w = double.tryParse(weightController.text) ?? 1.0;
+                final w = parseDecimal(weightController.text) ?? 1.0;
                 if (!isPoints && g <= 0) {
                   _showSnack(context, l10n.validationGrade);
                   return;
