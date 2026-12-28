@@ -15,6 +15,7 @@ import 'login_screen.dart';
 import 'calendar_screen.dart';
 import 'school_sync_screen.dart';
 import '../widgets/translated_text.dart';
+import '../utils/number_parser.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -531,10 +532,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   return;
                 }
                 final maxN = gradingMode != Subject.gradingModeGrades
-                    ? double.tryParse(maxNormalController.text)
+                    ? parseDecimal(maxNormalController.text)
                     : null;
                 final maxB = gradingMode != Subject.gradingModeGrades
-                    ? double.tryParse(maxBonusController.text)
+                    ? parseDecimal(maxBonusController.text)
                     : null;
                 if (gradingMode != Subject.gradingModeGrades && (maxN == null || maxN <= 0)) {
                   _showSnack(context, l10n.validationMaxPoints);
@@ -614,10 +615,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   return;
                 }
                 final maxN = gradingMode != Subject.gradingModeGrades
-                    ? double.tryParse(maxNormalController.text)
+                    ? parseDecimal(maxNormalController.text)
                     : null;
                 final maxB = gradingMode != Subject.gradingModeGrades
-                    ? double.tryParse(maxBonusController.text)
+                    ? parseDecimal(maxBonusController.text)
                     : null;
                 if (gradingMode != Subject.gradingModeGrades && (maxN == null || maxN <= 0)) {
                   _showSnack(context, l10n.validationMaxPoints);
@@ -688,7 +689,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ElevatedButton(
             onPressed: () {
               final newScale = controllers.map((key, controller) => 
-                MapEntry(key, double.tryParse(controller.text) ?? 0.0)
+                MapEntry(key, parseDecimal(controller.text) ?? 0.0)
               );
               ref.read(subjectsProvider.notifier).updateSubject(
                 subject.id,
